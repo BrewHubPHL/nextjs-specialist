@@ -28,3 +28,9 @@ nextjs-specialist/
 - Server Actions, forms, optimistic UI
 - API routes, webhooks, AI streaming
 - OpenNext / Cloudflare Workers migration or preview
+
+## Operating principles
+
+The fleet-wide philosophy (zero-trust the client, fail closed, idempotency on the money
+path, etc.) lives in [PRINCIPLES.md](PRINCIPLES.md). Apply it on top of the domain
+patterns in this repo.
