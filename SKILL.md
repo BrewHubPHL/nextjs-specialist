@@ -141,7 +141,6 @@ Escalate when proposals:
 | `cloudflare-specialist` | OpenNext config, Durable Objects cache, Worker env bindings |
 | `python-ai-agents-specialist` | HMAC-signed bridge from Route Handlers; Python never talks to WebView directly |
 | `capacitor-mobile-specialist` | Same build artifact; native shell, safe areas, push — no second Next app |
-| `security-specialist` | Server Action auth audits, CSRF on custom Route Handlers |
 | `netlify-functions` / legacy | Existing handlers may serve via Worker adapter — modify in place, don't duplicate |
 
 ---
