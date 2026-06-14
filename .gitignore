@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+brew-hub-overrides/*.local.md
+*.log
