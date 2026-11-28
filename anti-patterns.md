@@ -34,11 +34,19 @@ Stale financial state is a revenue and trust bug. Recompute server-side.
 
 ### ❌ Assuming default `fetch` caching (Next.js 13 behavior)
 
-Next.js 16 — caching is opt-in via `'use cache'`.
+Next.js 16 — caching is opt-in (`'use cache'` under `cacheComponents: true`, or `unstable_cache`).
 
 ### ❌ `revalidateTag` when user expects instant UI update
 
-Use `updateTag` for read-your-writes paths.
+Use `updateTag` for read-your-writes in a Server Action. It is Server-Actions-only; from a Route Handler, use `revalidateTag(tag, { expire: 0 })`.
+
+### ❌ One-argument `revalidateTag(tag)`
+
+Deprecated in Next.js 16, and TypeScript flags it. Pass a profile: `'max'` for stale-while-revalidate, `{ expire: 0 }` for immediate expiry.
+
+### ❌ Server Actions or `'use cache'` in code a static export also builds
+
+`output: 'export'` fails on `'use server'` and does not support `'use cache'`. If a native app (for example Capacitor) is a static export of the same source tree, use neither.
 
 ---
 
@@ -86,7 +94,7 @@ Bridge through signed Next.js Route Handlers.
 
 ### ❌ Only testing with `next dev` before Workers deploy
 
-Run `opennextjs-cloudflare preview`.
+Run `opennextjs-cloudflare preview`. If the deployed Worker wraps OpenNext (an edge router), preview skips the wrapper. Use `wrangler dev` with the real `wrangler.jsonc` as well.
 
 ### ❌ Missing `nodejs_compat` on Worker
 
@@ -124,6 +132,10 @@ Fetch in Server Component instead.
 
 One pattern file per task.
 
-### ❌ Generating `middleware.ts` with Node-only APIs for Workers target
+### ❌ Node APIs `workerd` doesn't support inside `proxy.ts` on a Workers target
 
-Check OpenNext middleware support matrix.
+`proxy.ts` always runs on Node.js. OpenNext's Node-middleware support is experimental (1.20.3+, `nodejs_compat`), so check the support matrix in `patterns/deployment-workers.md`.
+
+### ❌ `export const runtime = 'edge'` under OpenNext
+
+The edge runtime is not supported by `@opennextjs/cloudflare`. Use the default Node.js runtime.

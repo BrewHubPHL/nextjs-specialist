@@ -5,18 +5,23 @@
 
 ## Next.js 16 shift
 
-Caching is **opt-in**. Mark routes, components, or functions with `'use cache'` — do not assume `fetch()` is cached by default.
+Caching is **opt-in**. Do not assume `fetch()` is cached by default. `'use cache'` is a Cache Components feature: enable it with `cacheComponents: true` in `next.config.ts` (this replaced the removed `experimental.useCache` / `experimental.dynamicIO` flags). Check the current `cacheComponents` docs for any companion flags.
 
 ```typescript
-'use cache';
+import { cacheTag, cacheLife } from 'next/cache';
 
 export async function getMenuCatalog() {
-  const res = await fetch('https://api.example.com/menu', {
-    next: { tags: ['menu-catalog'] },
-  });
+  'use cache';
+  cacheTag('menu-catalog');
+  cacheLife('hours');
+  const res = await fetch('https://api.example.com/menu');
   return res.json();
 }
 ```
+
+- Set tags with `cacheTag()` and lifetime with `cacheLife()` inside the cached scope. `fetch(..., { next: { tags } })` still tags individual fetches.
+- Cached scopes cannot read `cookies()`, `headers()` or `searchParams`, including through helpers they call. Read those outside and pass the values in as arguments. `'use cache: private'` exists for the rare case that cannot be refactored.
+- Not supported in a static export, and Cache Components requires the Node.js runtime (no `runtime` route segment export).
 
 ## What to cache
 
@@ -49,11 +54,12 @@ Dynamic notification badges use `refresh()` or uncached fetches — not cached s
 
 | Function | Semantics |
 |----------|-----------|
-| `revalidateTag(tag)` | SWR — serve stale, refresh in background |
-| `updateTag(tag)` | Read-your-writes — user sees their mutation immediately |
+| `revalidateTag(tag, 'max')` | SWR — serve stale, refresh in background |
+| `revalidateTag(tag, { expire: 0 })` | Expire now — next request blocks on fresh data. Use from Route Handlers and webhooks |
+| `updateTag(tag)` | Read-your-writes — user sees their mutation immediately. **Server Actions only** |
 | `refresh()` | Re-fetch uncached dynamic data in place |
 
-Call from Server Actions after mutations that affect cached views.
+The one-argument `revalidateTag(tag)` is deprecated in Next.js 16 and TypeScript flags it. Call these after mutations that affect cached views: `updateTag` from a Server Action, `revalidateTag` from a Server Action or Route Handler.
 
 ## `React.cache` vs `'use cache'`
 
@@ -61,7 +67,7 @@ Call from Server Actions after mutations that affect cached views.
 
 ## Partial Prerendering (PPR)
 
-Experimental — static shell + dynamic holes. Aligns with Suspense boundaries. Verify target platform support (OpenNext documents PPR status for Workers).
+Static shell + dynamic holes, aligned with Suspense boundaries. In Next.js 16 the experimental PPR flag and the `experimental_ppr` segment config are gone; you opt in through `cacheComponents: true`. Verify target platform support (OpenNext lists PPR and `'use cache'` as supported on Workers).
 
 ## References
 

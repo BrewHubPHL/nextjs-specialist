@@ -57,7 +57,7 @@ Use `@modal` slots for intercepting routes (e.g. product quick-view). Keep modal
 
 ## proxy.ts (Next.js 16)
 
-Replaces `middleware.ts` for edge request filtering in some deployments. Use for optimistic auth redirects — **not** for heavy DB logic. Secure checks still belong in Server Components, Actions, and Route Handlers.
+Next.js 16 renames `middleware.ts` to `proxy.ts`, which always runs on the **Node.js runtime**. The runtime cannot be configured, and the edge runtime is not supported in `proxy.ts`. The Next.js 16 upgrade guide says apps that need the edge runtime can keep using the deprecated `middleware.ts` for now. Use `proxy.ts` for optimistic auth redirects — **not** for heavy DB logic. Secure checks still belong in Server Components, Actions, and Route Handlers.
 
 Hand off Worker-specific proxy limits to `patterns/deployment-workers.md`.
 
