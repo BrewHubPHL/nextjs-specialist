@@ -3,13 +3,15 @@
 **Impact:** CRITICAL  
 **Tags:** server-actions, use-action-state, security, forms
 
+> **Scope:** use Server Actions only when the surface is server-rendered and **not** also shipped as a static export. Any file with `'use server'` fails `output: 'export'`.
+
 ## Definition
 
 ```typescript
 'use server';
 
 import { z } from 'zod';
-import { revalidateTag } from 'next/cache';
+import { updateTag } from 'next/cache';
 import { auth } from '@/lib/auth';
 
 const UpdateNameSchema = z.object({
@@ -29,7 +31,7 @@ export async function updateName(
   if (!parsed.success) return { error: 'Invalid name' };
 
   await db.updateUserName(session.user.id, parsed.data.name);
-  revalidateTag(`user:${session.user.id}`);
+  updateTag(`user:${session.user.id}`); // read-your-writes; Server Actions only
   return { error: undefined };
 }
 ```
@@ -90,12 +92,15 @@ Set persistent `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` (base64 AES-16/24/32 bytes) 
 ```typescript
 import { updateTag, revalidateTag } from 'next/cache';
 
-// User expects immediate read-your-writes
+// User expects immediate read-your-writes (Server Actions only)
 updateTag(`profile:${userId}`);
 
-// Eventual consistency OK
-revalidateTag('menu-catalog');
+// Eventual consistency OK: stale-while-revalidate
+revalidateTag('menu-catalog', 'max');
 ```
+
+- The one-argument `revalidateTag(tag)` is deprecated in Next.js 16 and TypeScript flags it. Always pass a profile.
+- `updateTag` can only be called from Server Actions. In a Route Handler or webhook use `revalidateTag(tag, { expire: 0 })` for immediate expiry.
 
 ## References
 

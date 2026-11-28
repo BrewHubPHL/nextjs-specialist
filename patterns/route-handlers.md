@@ -85,13 +85,9 @@ export async function POST(req: Request) {
 
 `after()` runs once response is sent — good for analytics, memory extraction. **Not** for payment finality.
 
-## Edge vs Node runtime
+## Runtime
 
-```typescript
-export const runtime = 'edge'; // or 'nodejs'
-```
-
-Workers/OpenNext: prefer patterns documented in `deployment-workers.md`. Node-only APIs need `nodejs_compat`.
+On Cloudflare Workers via `@opennextjs/cloudflare`, the edge runtime is **not supported**. Don't add `export const runtime = 'edge'`; remove it if present. Routes use the default Node.js runtime, and Node APIs work through `nodejs_compat` (see `deployment-workers.md`). Cache Components also rejects any `runtime` segment export.
 
 ## References
 
